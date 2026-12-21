@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رحلة الحروف | Viagem das Letras</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for Arabic & Plus Jakarta Sans for Portuguese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F0',
+            'cream-dark': '#F2EDE1',
+            emerald: {
+              deep: '#0e5a40',
+              hover: '#09422e',
+              soft: '#e6f3ee',
+            }
+          },
+          fontFamily: {
+            ar: ['Cairo', 'sans-serif'],
+            pt: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF7F0;
+      color: #1c2b26;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-arabic {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+    }
+    /* Custom subtle card shadow & hover */
+    .flashcard {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .flashcard:active {
+      transform: scale(0.97);
+    }
+    .flashcard.selected {
+      box-shadow: 0 0 0 3px #0e5a40, 0 12px 24px -8px rgba(14, 90, 64, 0.25);
+    }
+    /* Smooth scrollbar hiding for tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    /* Speaking pulse ring */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-44 sm:pb-36 selection:bg-emerald-soft selection:text-emerald-deep">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-[#e8e1d1]">
+    <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-deep text-white flex items-center justify-center shadow-sm shrink-0">
+          <span class="font-arabic text-xl font-extrabold leading-none">أ</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-extrabold text-emerald-deep leading-tight truncate">
+            Viagem das Letras
+            <span class="font-arabic font-bold text-[#2b6f57] mr-1 ml-1.5 hidden sm:inline">| رحلة الحروف</span>
+          </h1>
+          <p class="text-xs text-[#576a62] truncate">Árabe fácil para falantes de português</p>
+        </div>
+      </div>
+
+      <!-- Quiz Mode Toggle -->
+      <button id="toggleQuizBtn"
+        class="shrink-0 flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-sm border border-emerald-deep/20 bg-white text-emerald-deep hover:bg-emerald-soft active:scale-95">
+        <span id="quizBtnIcon">🎮</span>
+        <span id="quizBtnText">Modo Quiz</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 sm:pt-6">
+
+    <!-- EXPLORE VIEW -->
+    <section id="exploreView" class="space-y-4">
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <svg class="w-5 h-5 text-[#758880] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+        </svg>
+        <input id="searchInput" type="text"
+          placeholder="Buscar letra ou palavra (ex: ب, casa, leão...)"
+          class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border border-[#e3dccb] focus:border-emerald-deep focus:ring-2 focus:ring-emerald-deep/15 outline-none text-sm sm:text-base placeholder:text-[#8a9a93] shadow-sm transition" />
+        <button id="clearSearchBtn" aria-label="Limpar busca"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#f0ece1] text-[#5c6f67] hover:bg-[#e5dfd0] flex items-center justify-center text-sm font-bold">
+          ×
+        </button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterTabs">
+        <button data-filter="all" class="filter-tab active shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-emerald-deep text-white shadow-sm">
+          الكل (Todos)
+        </button>
+        <button data-filter="easy" class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#3d524a] border border-[#e3dccb] hover:border-emerald-deep/40">
+          حروف سهلة (Fáceis)
+        </button>
+        <button data-filter="special" class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#3d524a] border border-[#e3dccb] hover:border-emerald-deep/40">
+          حروف مميزة (Sons únicos)
+        </button>
+        <button data-filter="numbers" class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-[#3d524a] border border-[#e3dccb] hover:border-emerald-deep/40">
+          الأرقام (0-10)
+        </button>
+      </div>
+
+      <!-- Hint Banner -->
+      <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#eaf4ef] border border-[#cfe5da] text-[#114a35] text-xs sm:text-sm">
+        <span class="text-lg shrink-0">🔊</span>
+        <p class="leading-snug font-medium">
+          Toque na <strong>letra</strong> para ouvir só a letra, ou toque na <strong>palavra</strong> ao lado (→) para ouvir só a palavra e ver o significado!
+        </p>
+      </div>
+
+      <!-- Voice Status Notice (if browser lacks Arabic voice) -->
+      <div id="voiceNotice" class="hidden items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+        <span>ℹ️</span>
+        <span>Seu navegador não possui voz árabe nativa instalada. Usaremos a síntese padrão — recomendamos testar no Chrome ou Safari para melhor pronúncia.</span>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-14 text-center">
+        <div class="text-4xl mb-2">🔍</div>
+        <p class="font-bold text-[#3d524a]">Nenhum cartão encontrado</p>
+        <p class="text-xs text-[#6f827a] mt-1">Tente buscar outra letra, número ou palavra em português.</p>
+      </div>
+
+      <!-- Flashcard Grid -->
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-1">
+        <!-- Cards rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="hidden animate-pop max-w-2xl mx-auto space-y-5">
+      <!-- Score Bar -->
+      <div class="bg-white rounded-3xl p-4 border border-[#e3dccb] shadow-sm flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl">
+            ⭐
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-[#647870]">Pontuação</div>
+            <div class="text-lg font-extrabold text-emerald-deep">
+              <span id="quizScore">0</span> <span class="text-sm font-semibold text-[#647870]">/ <span id="quizTotal">0</span></span>
+            </div>
+          </div>
+        </div>
+        <div id="quizStars" class="flex items-center gap-1 text-xl" aria-label="Estrelas">
+          <!-- Streak stars -->
+        </div>
+        <button id="quizTypeToggle"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream-dark text-emerald-deep hover:bg-[#e5decb] transition">
+          Modo: Áudio + Significado
+        </button>
+      </div>
+
+      <!-- Quiz Prompt Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#e3dccb] shadow-sm text-center space-y-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-soft text-emerald-deep text-xs font-bold">
+          Qual é a letra árabe?
+        </span>
+
+        <div id="quizPromptMeaning" class="text-2xl sm:text-3xl font-extrabold text-[#1c2b26]">
+          <span id="quizEmoji" class="mr-2">🏠</span>
+          <span id="quizPortuguese">Casa</span>
+        </div>
+        <div id="quizPromptSub" class="text-sm font-semibold text-[#5e726a]">
+          Transliteração: <span id="quizTranslit" class="text-emerald-deep font-bold">Bayt</span>
+        </div>
+
+        <button id="quizPlayAudioBtn"
+          class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-emerald-deep text-white font-bold text-sm hover:bg-emerald-hover active:scale-95 transition shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+          </svg>
+          Ouvir em Árabe
+        </button>
+      </div>
+
+      <!-- Quiz Options -->
+      <div id="quizOptions" class="grid grid-cols-2 gap-3 sm:gap-4">
+        <!-- 4 options dynamically rendered -->
+      </div>
+
+      <!-- Quiz Feedback & Next -->
+      <div id="quizFeedback" class="hidden rounded-2xl p-4 text-center space-y-3 animate-pop">
+        <p id="quizFeedbackText" class="font-bold text-sm sm:text-base"></p>
+        <p id="quizFeedbackTip" class="text-xs sm:text-sm opacity-90"></p>
+        <button id="nextQuestionBtn"
+          class="px-6 py-2.5 rounded-2xl bg-emerald-deep text-white font-bold text-sm hover:bg-emerald-hover transition shadow-sm">
+          Próxima pergunta →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Dark-Green Audio Player Bar -->
+  <div id="audioBar" class="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 sm:px-4 sm:pb-4 pointer-events-none">
+    <div class="max-w-5xl mx-auto pointer-events-auto bg-emerald-deep text-white rounded-3xl shadow-2xl border border-white/10 p-3.5 sm:p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Selected Info -->
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div id="barBadge"
+            class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/12 border border-white/15 flex items-center justify-center shrink-0">
+            <span id="barArabic" class="font-arabic text-2xl sm:text-3xl font-extrabold leading-none">أ</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span id="barModeTag" class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wide text-amber-200">Letra</span>
+              <span id="barTitle" class="font-extrabold text-sm sm:text-base">أ — Álif</span>
+              <span id="barSubtitle" class="text-xs sm:text-sm text-emerald-100/90">(Som de A)</span>
+            </div>
+            <p id="barTip" class="text-[11px] sm:text-xs text-emerald-100/85 leading-snug mt-1 line-clamp-2 sm:line-clamp-1">
+              Toque em uma letra ou palavra para ouvir a pronúncia.
+            </p>
+          </div>
+        </div>
+
+        <!-- Audio Control Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="playLetterBtn"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 text-white font-bold text-xs sm:text-sm transition border border-white/10">
+            <span>🔊</span>
+            <span>Letra</span>
+          </button>
+          <button id="playWordBtn"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-[#f5c451] hover:bg-[#eab333] active:scale-95 text-[#17352a] font-extrabold text-xs sm:text-sm transition shadow-sm">
+            <span>▶️</span>
+            <span>Palavra</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // DATASET: 28 Arabic Letters + 11 Numbers (0-10)
+    // ==============================
+    const LETTERS_DATA = [
+      {
+        id: 'l1', type: 'letter', difficulty: 'easy', accent: '#0e5a40',
+        ar: 'أ', speakAr: 'ألف، أَ', name: 'Álif', ptEq: 'Álif • Som de A',
+        word: 'أسد', speakWord: 'أَسَد', translit: 'Asad', pt: 'Leão', emoji: '🦁',
+        tip: 'Equivalente ao A em "árvore". É a primeira letra do alfabeto!'
+      },
+      {
+        id: 'l2', type: 'letter', difficulty: 'easy', accent: '#2563eb',
+        ar: 'ب', speakAr: 'با، بَ', name: 'Bá', ptEq: 'Bá • Som de B',
+        word: 'بيت', speakWord: 'بَيت', translit: 'Bayt', pt: 'Casa', emoji: '🏠',
+        tip: 'Igual ao B do português em "bola" ou "boca".'
+      },
+      {
+        id: 'l3', type: 'letter', difficulty: 'easy', accent: '#dc2626',
+        ar: 'ت', speakAr: 'تا، تَ', name: 'Tá', ptEq: 'Tá • Som de T',
+        word: 'تفاحة', speakWord: 'تُفّاحة', translit: 'Tuffáha', pt: 'Maçã', emoji: '🍎',
+        tip: 'Igual ao T suave do português, como em "tatu".'
+      },
+      {
+        id: 'l4', type: 'letter', difficulty: 'special', accent: '#d97706',
+        ar: 'ث', speakAr: 'ثا، ثَ', name: 'Thá', ptEq: 'Thá • Som de TH',
+        word: 'ثعلب', speakWord: 'ثَعلَب', translit: "Tha'lab", pt: 'Raposa', emoji: '🦊',
+        tip: 'Língua entre os dentes, como o "th" do inglês em "think".'
+      },
+      {
+        id: 'l5', type: 'letter', difficulty: 'easy', accent: '#b45309',
+        ar: 'ج', speakAr: 'جيم، جَ', name: 'Jím', ptEq: 'Jím • Som de J',
+        word: 'جمل', speakWord: 'جَمَل', translit: 'Jamal', pt: 'Camelo', emoji: '🐪',
+        tip: 'Soa como o J do português em "janela" ou "jardim".'
+      },
+      {
+        id: 'l6', type: 'letter', difficulty: 'special', accent: '#0284c7',
+        ar: 'ح', speakAr: 'حا، حَ', name: 'Há', ptEq: 'Há • H forte',
+        word: 'حوت', speakWord: 'حوت', translit: 'Hút', pt: 'Baleia', emoji: '🐋',
+        tip: 'Não existe em português — um H forte vindo da garganta.'
+      },
+      {
+        id: 'l7', type: 'letter', difficulty: 'special', accent: '#9333ea',
+        ar: 'خ', speakAr: 'خا، خَ', name: 'Khá', ptEq: 'Khá • R forte BR',
+        word: 'خبز', speakWord: 'خُبز', translit: 'Khubz', pt: 'Pão', emoji: '🍞',
+        tip: 'Parecido com o R forte do português brasileiro em "rato" ou "rua"!'
+      },
+      {
+        id: 'l8', type: 'letter', difficulty: 'easy', accent: '#ea580c',
+        ar: 'د', speakAr: 'دال، دَ', name: 'Dál', ptEq: 'Dál • Som de D',
+        word: 'ديك', speakWord: 'ديك', translit: 'Dík', pt: 'Galo', emoji: '🐓',
+        tip: 'Igual ao D do português em "dado" ou "dedo".'
+      },
+      {
+        id: 'l9', type: 'letter', difficulty: 'special', accent: '#475569',
+        ar: 'ذ', speakAr: 'ذال، ذَ', name: 'Dhál', ptEq: 'Dhál • TH (this)',
+        word: 'ذئب', speakWord: 'ذِئب', translit: "Dhi'b", pt: 'Lobo', emoji: '🐺',
+        tip: 'Língua entre os dentes com voz, como o "th" em "this".'
+      },
+      {
+        id: 'l10', type: 'letter', difficulty: 'easy', accent: '#be123c',
+        ar: 'ر', speakAr: 'را، رَ', name: 'Rá', ptEq: 'Rá • R vibrado',
+        word: 'رمان', speakWord: 'رُمّان', translit: 'Rummán', pt: 'Romã', emoji: '🍎',
+        tip: 'Um R vibrado com a ponta da língua, igual ao R de "caro" ou "arara".'
+      },
+      {
+        id: 'l11', type: 'letter', difficulty: 'easy', accent: '#ca8a04',
+        ar: 'ز', speakAr: 'زاي، زَ', name: 'Záy', ptEq: 'Záy • Som de Z',
+        word: 'زرافة', speakWord: 'زَرافة', translit: 'Zaráfa', pt: 'Girafa', emoji: '🦒',
+        tip: 'Igual ao Z do português em "zebra" ou "zero".'
+      },
+      {
+        id: 'l12', type: 'letter', difficulty: 'easy', accent: '#0891b2',
+        ar: 'س', speakAr: 'سين، سَ', name: 'Sín', ptEq: 'Sín • Som de S',
+        word: 'سمكة', speakWord: 'سَمَكة', translit: 'Samaka', pt: 'Peixe', emoji: '🐟',
+        tip: 'Igual ao S leve do português em "sol" ou "sapo".'
+      },
+      {
+        id: 'l13', type: 'letter', difficulty: 'easy', accent: '#eab308',
+        ar: 'ش', speakAr: 'شين، شَ', name: 'Shín', ptEq: 'Shín • Som de CH',
+        word: 'شمس', speakWord: 'شَمس', translit: 'Shams', pt: 'Sol', emoji: '☀️',
+        tip: 'Exatamente como o CH ou X do português em "chave" ou "chuva"!'
+      },
+      {
+        id: 'l14', type: 'letter', difficulty: 'special', accent: '#7c2d12',
+        ar: 'ص', speakAr: 'صاد، صَ', name: 'Sád', ptEq: 'Sád • S grosso',
+        word: 'صقر', speakWord: 'صَقر', translit: 'Saqr', pt: 'Falcão', emoji: '🦅',
+        tip: 'Um S mais grosso e cheio — não existe igual em português.'
+      },
+      {
+        id: 'l15', type: 'letter', difficulty: 'special', accent: '#16a34a',
+        ar: 'ض', speakAr: 'ضاد، ضَ', name: 'Dád', ptEq: 'Dád • D grosso',
+        word: 'ضفدع', speakWord: 'ضِفدَع', translit: "Difda'", pt: 'Sapo', emoji: '🐸',
+        tip: 'Um D grosso e profundo, típico do árabe!'
+      },
+      {
+        id: 'l16', type: 'letter', difficulty: 'special', accent: '#0369a1',
+        ar: 'ط', speakAr: 'طا، طَ', name: 'Tá enfático', ptEq: 'Tá • T grosso',
+        word: 'طائرة', speakWord: 'طائِرة', translit: "Tá'ira", pt: 'Avião', emoji: '✈️',
+        tip: 'Um T mais pesado e grave, vindo de trás da língua.'
+      },
+      {
+        id: 'l17', type: 'letter', difficulty: 'special', accent: '#6d28d9',
+        ar: 'ظ', speakAr: 'ظا، ظَ', name: 'Zá enfático', ptEq: 'Zá • Z/TH grosso',
+        word: 'ظرف', speakWord: 'ظَرف', translit: 'Zarf', pt: 'Envelope', emoji: '✉️',
+        tip: 'Como o Dhál (língua entre os dentes), porém mais grave.'
+      },
+      {
+        id: 'l18', type: 'letter', difficulty: 'special', accent: '#0e5a40',
+        ar: 'ع', speakAr: 'عين، عَ', name: 'Ayn', ptEq: 'Ayn • Garganta',
+        word: 'عين', speakWord: 'عَين', translit: 'Ayn', pt: 'Olho', emoji: '👁️',
+        tip: 'Não existe em português — som apertado no meio da garganta.'
+      },
+      {
+        id: 'l19', type: 'letter', difficulty: 'special', accent: '#0f766e',
+        ar: 'غ', speakAr: 'غين، غَ', name: 'Ghayn', ptEq: 'Ghayn • R francês',
+        word: 'غزال', speakWord: 'غَزال', translit: 'Ghazál', pt: 'Gazela', emoji: '🦌',
+        tip: 'Parecido com o R gutural do francês ou do carioca em "carro".'
+      },
+      {
+        id: 'l20', type: 'letter', difficulty: 'easy', accent: '#64748b',
+        ar: 'ف', speakAr: 'فا، فَ', name: 'Fá', ptEq: 'Fá • Som de F',
+        word: 'فيل', speakWord: 'فيل', translit: 'Fíl', pt: 'Elefante', emoji: '🐘',
+        tip: 'Igual ao F do português em "faca" ou "feliz".'
+      },
+      {
+        id: 'l21', type: 'letter', difficulty: 'special', accent: '#4338ca',
+        ar: 'ق', speakAr: 'قاف، قَ', name: 'Qáf', ptEq: 'Qáf • K profundo',
+        word: 'قمر', speakWord: 'قَمَر', translit: 'Qamar', pt: 'Lua', emoji: '🌙',
+        tip: 'Um K/C bem profundo, pronunciado mais atrás na garganta.'
+      },
+      {
+        id: 'l22', type: 'letter', difficulty: 'easy', accent: '#2563eb',
+        ar: 'ك', speakAr: 'كاف، كَ', name: 'Káf', ptEq: 'Káf • Som de K',
+        word: 'كتاب', speakWord: 'كِتاب', translit: 'Kitáb', pt: 'Livro', emoji: '📖',
+        tip: 'Igual ao K ou C de "casa" e "copo".'
+      },
+      {
+        id: 'l23', type: 'letter', difficulty: 'easy', accent: '#65a30d',
+        ar: 'ل', speakAr: 'لام، لَ', name: 'Lám', ptEq: 'Lám • Som de L',
+        word: 'ليمون', speakWord: 'لَيمون', translit: 'Laymún', pt: 'Limão', emoji: '🍋',
+        tip: 'Igual ao L do português em "lua" ou "limão"!'
+      },
+      {
+        id: 'l24', type: 'letter', difficulty: 'easy', accent: '#eab308',
+        ar: 'م', speakAr: 'ميم، مَ', name: 'Mím', ptEq: 'Mím • Som de M',
+        word: 'موز', speakWord: 'مَوز', translit: 'Mawz', pt: 'Banana', emoji: '🍌',
+        tip: 'Igual ao M do português em "mãe" ou "mesa".'
+      },
+      {
+        id: 'l25', type: 'letter', difficulty: 'easy', accent: '#d97706',
+        ar: 'ن', speakAr: 'نون، نَ', name: 'Nún', ptEq: 'Nún • Som de N',
+        word: 'نحلة', speakWord: 'نَحلة', translit: 'Nahla', pt: 'Abelha', emoji: '🐝',
+        tip: 'Igual ao N do português em "navio" ou "nuvem".'
+      },
+      {
+        id: 'l26', type: 'letter', difficulty: 'easy', accent: '#0e7490',
+        ar: 'هـ', speakAr: 'ها، هَ', name: 'Há leve', ptEq: 'Há • H leve',
+        word: 'هلال', speakWord: 'هِلال', translit: 'Hilál', pt: 'Lua crescente', emoji: '🌙',
+        tip: 'Bem leve e suave, como o H de "hotel" em inglês.'
+      },
+      {
+        id: 'l27', type: 'letter', difficulty: 'easy', accent: '#e11d48',
+        ar: 'و', speakAr: 'واو، وَ', name: 'Wáw', ptEq: 'Wáw • Som de U/W',
+        word: 'وردة', speakWord: 'وَردة', translit: 'Warda', pt: 'Rosa / Flor', emoji: '🌹',
+        tip: 'Soa como o U ou W em "água" e "web".'
+      },
+      {
+        id: 'l28', type: 'letter', difficulty: 'easy', accent: '#059669',
+        ar: 'ي', speakAr: 'يا، يَ', name: 'Yá', ptEq: 'Yá • Som de I/Y',
+        word: 'يد', speakWord: 'يَد', translit: 'Yad', pt: 'Mão', emoji: '✋',
+        tip: 'Soa como o I ou Y em "ideia" e "ioiô".'
+      }
+    ];
+
+    const NUMBERS_DATA = [
+      { id: 'n0', type: 'number', difficulty: 'numbers', accent: '#0e5a40', ar: '٠', speakAr: '٠', digit: '0', name: 'Zero', ptEq: 'Número 0', word: 'صفر', translit: 'Sifr', pt: 'Zero', emoji: '0️⃣', tip: 'A palavra "zero" e "cifra" vieram do árabe Sifr!' },
+      { id: 'n1', type: 'number', difficulty: 'numbers', accent: '#2563eb', ar: '١', speakAr: '١', digit: '1', name: 'Um', ptEq: 'Número 1', word: 'واحد', translit: 'Wáhid', pt: 'Um', emoji: '1️⃣', tip: 'Pronuncie "Uá-hid", com o H suave no meio.' },
+      { id: 'n2', type: 'number', difficulty: 'numbers', accent: '#0891b2', ar: '٢', speakAr: '٢', digit: '2', name: 'Dois', ptEq: 'Número 2', word: 'اثنان', translit: 'Ithnán', pt: 'Dois', emoji: '2️⃣', tip: 'Língua entre os dentes no "th" (Ith-nán).' },
+      { id: 'n3', type: 'number', difficulty: 'numbers', accent: '#7c3aed', ar: '٣', speakAr: '٣', digit: '3', name: 'Três', ptEq: 'Número 3', word: 'ثلاثة', translit: 'Thalátha', pt: 'Três', emoji: '3️⃣', tip: 'Dois sons de "th": Tha-lá-tha.' },
+      { id: 'n4', type: 'number', difficulty: 'numbers', accent: '#db2777', ar: '٤', speakAr: '٤', digit: '4', name: 'Quatro', ptEq: 'Número 4', word: 'أربعة', translit: "Arba'a", pt: 'Quatro', emoji: '4️⃣', tip: 'Leve pausa na garganta no "Ayn" (Ar-ba-a).' },
+      { id: 'n5', type: 'number', difficulty: 'numbers', accent: '#ea580c', ar: '٥', speakAr: '٥', digit: '5', name: 'Cinco', ptEq: 'Número 5', word: 'خمسة', translit: 'Khamsa', pt: 'Cinco', emoji: '5️⃣', tip: 'O "Kh" inicial soa como o R forte: "Ram-sa".' },
+      { id: 'n6', type: 'number', difficulty: 'numbers', accent: '#ca8a04', ar: '٦', speakAr: '٦', digit: '6', name: 'Seis', ptEq: 'Número 6', word: 'ستة', translit: 'Sitta', pt: 'Seis', emoji: '6️⃣', tip: 'Marque bem os dois "t": "Sit-ta".' },
+      { id: 'n7', type: 'number', difficulty: 'numbers', accent: '#16a34a', ar: '٧', speakAr: '٧', digit: '7', name: 'Sete', ptEq: 'Número 7', word: 'سبعة', translit: "Sab'a", pt: 'Sete', emoji: '7️⃣', tip: 'Pequena pausa na garganta antes do "a" final.' },
+      { id: 'n8', type: 'number', difficulty: 'numbers', accent: '#0284c7', ar: '٨', speakAr: '٨', digit: '8', name: 'Oito', ptEq: 'Número 8', word: 'ثمانية', translit: 'Thamániya', pt: 'Oito', emoji: '8️⃣', tip: 'Comece com "th" suave: "Tha-má-ni-ya".' },
+      { id: 'n9', type: 'number', difficulty: 'numbers', accent: '#9333ea', ar: '٩', speakAr: '٩', digit: '9', name: 'Nove', ptEq: 'Número 9', word: 'تسعة', translit: "Tis'a", pt: 'Nove', emoji: '9️⃣', tip: 'Leve som de garganta no final: "Tis-a".' },
+      { id: 'n10', type: 'number', difficulty: 'numbers', accent: '#be123c', ar: '١٠', speakAr: '١٠', digit: '10', name: 'Dez', ptEq: 'Número 10', word: 'عشرة', translit: 'Ashara', pt: 'Dez', emoji: '🔟', tip: 'Comece com Ayn e diga "sh" como "ch": "A-cha-ra".' }
+    ];
+
+    const ALL_ITEMS = [...LETTERS_DATA, ...NUMBERS_DATA];
+
+    // ==============================
+    // STATE
+    // ==============================
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedItem = LETTERS_DATA[0];
+    let selectedPart = 'letter'; // 'letter' | 'word'
+    let isQuizMode = false;
+
+    // Quiz State
+    let quizScore = 0;
+    let quizTotal = 0;
+    let quizStreak = 0;
+    let currentQuizQuestion = null;
+    let quizAnswered = false;
+    let quizOnlyAudio = false;
+
+    // ==============================
+    // SPEECH SYNTHESIS (Web Speech API)
+    // ==============================
+    let arabicVoice = null;
+
+    function loadVoices() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      arabicVoice =
+        voices.find(v => v.lang === 'ar-SA') ||
+        voices.find(v => v.lang.toLowerCase().startsWith('ar')) ||
+        null;
+
+      const notice = document.getElementById('voiceNotice');
+      if (voices.length > 0 && !arabicVoice) {
+        notice.classList.remove('hidden');
+        notice.classList.add('flex');
+      } else {
+        notice.classList.add('hidden');
+        notice.classList.remove('flex');
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakArabic(text, triggerEl = null) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = arabicVoice ? arabicVoice.lang : 'ar-SA';
+        if (arabicVoice) utter.voice = arabicVoice;
+        utter.rate = 0.85; // slightly slower for learners
+        utter.pitch = 1;
+
+        if (triggerEl) {
+          triggerEl.classList.add('speaking-pulse');
+          utter.onend = () => triggerEl.classList.remove('speaking-pulse');
+          utter.onerror = () => triggerEl.classList.remove('speaking-pulse');
+        }
+
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.warn('Speech synthesis error:', err);
+      }
+    }
+
+    // ==============================
+    // DOM ELEMENTS
+    // ==============================
+    const cardsGrid = document.getElementById('cardsGrid');
+    const emptyState = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const filterTabs = document.querySelectorAll('.filter-tab');
+
+    const barArabic = document.getElementById('barArabic');
+    const barModeTag = document.getElementById('barModeTag');
+    const barTitle = document.getElementById('barTitle');
+    const barSubtitle = document.getElementById('barSubtitle');
+    const barTip = document.getElementById('barTip');
+    const playLetterBtn = document.getElementById('playLetterBtn');
+    const playWordBtn = document.getElementById('playWordBtn');
+    const audioBar = document.getElementById('audioBar');
+
+    const exploreView = document.getElementById('exploreView');
+    const quizView = document.getElementById('quizView');
+    const toggleQuizBtn = document.getElementById('toggleQuizBtn');
+    const quizBtnIcon = document.getElementById('quizBtnIcon');
+    const quizBtnText = document.getElementById('quizBtnText');
+
+    // ==============================
+    // RENDER CARDS
+    // ==============================
+    function getFilteredItems() {
+      let list = [];
+      if (currentFilter === 'all') list = LETTERS_DATA;
+      else if (currentFilter === 'easy') list = LETTERS_DATA.filter(i => i.difficulty === 'easy');
+      else if (currentFilter === 'special') list = LETTERS_DATA.filter(i => i.difficulty === 'special');
+      else if (currentFilter === 'numbers') list = NUMBERS_DATA;
+
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return list;
+
+      return ALL_ITEMS.filter(item =>
+        item.ar.includes(q) ||
+        item.word.includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.ptEq.toLowerCase().includes(q) ||
+        item.translit.toLowerCase().includes(q) ||
+        item.pt.toLowerCase().includes(q) ||
+        (item.digit && item.digit === q)
+      );
+    }
+
+    function renderCards() {
+      const items = getFilteredItems();
+      cardsGrid.innerHTML = '';
+
+      if (items.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      items.forEach(item => {
+        const isSelected = selectedItem && selectedItem.id === item.id;
+        const isLetterActive = isSelected && selectedPart === 'letter';
+        const isWordActive = isSelected && selectedPart === 'word';
+
+        const badgeLabel = item.type === 'number'
+          ? item.digit
+          : (item.difficulty === 'special' ? 'Som único' : 'Fácil');
+        const badgeClass = item.type === 'number'
+          ? 'bg-emerald-soft text-emerald-deep'
+          : (item.difficulty === 'special'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-[#eef5f2] text-[#28634d]');
+
+        const card = document.createElement('div');
+        card.className = `flashcard w-full bg-white rounded-3xl overflow-hidden border border-[#e5decb] shadow-sm hover:shadow-md p-3.5 sm:p-4 flex flex-col gap-2.5 ${isSelected ? 'selected' : ''}`;
+        card.style.borderTopWidth = '5px';
+        card.style.borderTopColor = item.accent;
+
+        card.innerHTML = `
+          <!-- Card Header Badge -->
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+              ${badgeLabel}
+            </span>
+            <span class="text-[10px] font-semibold text-[#7a8d85]">
+              Toque separado 🔊
+            </span>
+          </div>
+
+          <!-- Strictly Separated Zones: Letter | Arrow | Word -->
+          <div class="flex items-stretch gap-2">
+            <!-- LEFT/MAIN ZONE: ONLY THE LETTER -->
+            <button type="button" data-role="letter"
+              class="flex-1 min-w-0 rounded-2xl p-2.5 sm:p-3 text-center transition-all border ${
+                isLetterActive
+                  ? 'bg-emerald-soft border-emerald-deep ring-1 ring-emerald-deep/30'
+                  : 'bg-[#faf8f3] border-[#ece6d7] hover:border-emerald-deep/50 hover:bg-emerald-soft/40'
+              } active:scale-95 flex flex-col items-center justify-center">
+              <div class="font-arabic text-5xl sm:text-[3.4rem] font-extrabold text-[#163329] leading-none">
+                ${item.ar}
+              </div>
+              <div class="mt-2 text-xs sm:text-sm font-extrabold text-emerald-deep leading-tight">
+                ${item.name}
+              </div>
+              <div class="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[#576a62] leading-tight">
+                ${item.ptEq}
+              </div>
+            </button>
+
+            <!-- SMALL VISUAL ARROW -->
+            <div class="flex items-center justify-center text-emerald-deep/50 font-extrabold text-lg shrink-0 select-none" aria-hidden="true">
+              →
+            </div>
+
+            <!-- RIGHT/SIDE ZONE: ONLY THE EXAMPLE WORD -->
+            <button type="button" data-role="word"
+              class="flex-1 min-w-0 rounded-2xl p-2.5 sm:p-3 text-center transition-all border ${
+                isWordActive
+                  ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-400/40'
+                  : 'bg-[#faf8f3] border-[#ece6d7] hover:border-amber-500/50 hover:bg-amber-50/40'
+              } active:scale-95 flex flex-col items-center justify-center">
+              <div class="text-xl sm:text-2xl leading-none mb-1" aria-hidden="true">${item.emoji}</div>
+              <div class="font-arabic text-xl sm:text-2xl font-extrabold text-[#1c2b26] leading-tight">
+                ${item.word}
+              </div>
+              <div class="mt-1 text-[11px] sm:text-xs font-semibold text-[#5b6f67] leading-tight">
+                ${item.translit}
+              </div>
+              <div class="mt-0.5 text-[11px] sm:text-xs font-extrabold text-[#1c2b26] leading-tight">
+                ${item.pt}
+              </div>
+            </button>
+          </div>
+        `;
+
+        const letterZone = card.querySelector('[data-role="letter"]');
+        const wordZone = card.querySelector('[data-role="word"]');
+
+        letterZone.addEventListener('click', () => {
+          selectPart(item, 'letter', true);
+        });
+
+        wordZone.addEventListener('click', () => {
+          selectPart(item, 'word', true);
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    function updateAudioBar(item, part = 'letter') {
+      if (part === 'word') {
+        barArabic.textContent = item.emoji;
+        barModeTag.textContent = 'Palavra';
+        barTitle.textContent = `${item.word} — ${item.pt}`;
+        barSubtitle.textContent = `(${item.translit})`;
+        barTip.textContent = `💡 Pronúncia da palavra: "${item.translit}" • ${item.tip}`;
+      } else {
+        barArabic.textContent = item.ar;
+        barModeTag.textContent = item.type === 'number' ? 'Número' : 'Letra';
+        barTitle.textContent = `${item.ar} — ${item.name}`;
+        barSubtitle.textContent = `(${item.ptEq})`;
+        barTip.textContent = `💡 ${item.tip}`;
+      }
+    }
+
+    function selectPart(item, part, shouldSpeak = false) {
+      selectedItem = item;
+      selectedPart = part;
+      updateAudioBar(item, part);
+      renderCards();
+
+      if (shouldSpeak) {
+        if (part === 'word') {
+          speakArabic(item.speakWord || item.word, playWordBtn);
+        } else {
+          speakArabic(item.speakAr || item.ar, playLetterBtn);
+        }
+      }
+    }
+
+    // Audio Bar Buttons
+    playLetterBtn.addEventListener('click', () => {
+      if (selectedItem) {
+        selectPart(selectedItem, 'letter', true);
+      }
+    });
+
+    playWordBtn.addEventListener('click', () => {
+      if (selectedItem) {
+        selectPart(selectedItem, 'word', true);
+      }
+    });
+
+    // Search
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderCards();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCards();
+      searchInput.focus();
+    });
+
+    // Filter Tabs
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentFilter = tab.dataset.filter;
+        filterTabs.forEach(t => {
+          t.classList.remove('bg-emerald-deep', 'text-white', 'shadow-sm');
+          t.classList.add('bg-white', 'text-[#3d524a]', 'border', 'border-[#e3dccb]');
+        });
+        tab.classList.add('bg-emerald-deep', 'text-white', 'shadow-sm');
+        tab.classList.remove('bg-white', 'text-[#3d524a]', 'border', 'border-[#e3dccb]');
+        renderCards();
+      });
+    });
+
+    // ==============================
+    // QUIZ MODE
+    // ==============================
+    const quizScoreEl = document.getElementById('quizScore');
+    const quizTotalEl = document.getElementById('quizTotal');
+    const quizStarsEl = document.getElementById('quizStars');
+    const quizEmojiEl = document.getElementById('quizEmoji');
+    const quizPortugueseEl = document.getElementById('quizPortuguese');
+    const quizTranslitEl = document.getElementById('quizTranslit');
+    const quizPromptMeaning = document.getElementById('quizPromptMeaning');
+    const quizPromptSub = document.getElementById('quizPromptSub');
+    const quizPlayAudioBtn = document.getElementById('quizPlayAudioBtn');
+    const quizOptionsEl = document.getElementById('quizOptions');
+    const quizFeedbackEl = document.getElementById('quizFeedback');
+    const quizFeedbackText = document.getElementById('quizFeedbackText');
+    const quizFeedbackTip = document.getElementById('quizFeedbackTip');
+    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+    const quizTypeToggle = document.getElementById('quizTypeToggle');
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderQuizStars() {
+      const maxStars = 5;
+      const filled = Math.min(quizStreak, maxStars);
+      quizStarsEl.innerHTML = '⭐'.repeat(filled) + '<span class="opacity-25">⭐</span>'.repeat(maxStars - filled);
+    }
+
+    function generateQuizQuestion() {
+      quizAnswered = false;
+      quizFeedbackEl.classList.add('hidden');
+      quizOptionsEl.innerHTML = '';
+
+      // Pick random letter
+      const pool = LETTERS_DATA;
+      const correct = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = shuffle(pool.filter(i => i.id !== correct.id)).slice(0, 3);
+      const options = shuffle([correct, ...distractors]);
+
+      currentQuizQuestion = correct;
+
+      quizEmojiEl.textContent = correct.emoji;
+      quizPortugueseEl.textContent = correct.pt;
+      quizTranslitEl.textContent = `${correct.name} (${correct.translit})`;
+
+      if (quizOnlyAudio) {
+        quizPromptMeaning.classList.add('opacity-15', 'blur-sm', 'select-none');
+        quizPromptSub.classList.add('opacity-15', 'blur-sm', 'select-none');
+      } else {
+        quizPromptMeaning.classList.remove('opacity-15', 'blur-sm', 'select-none');
+        quizPromptSub.classList.remove('opacity-15', 'blur-sm', 'select-none');
+      }
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#e3dccb] shadow-sm hover:border-emerald-deep active:scale-95 transition flex flex-col items-center justify-center gap-1';
+        btn.innerHTML = `
+          <span class="font-arabic text-5xl sm:text-6xl font-extrabold text-[#163329]">${opt.ar}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizAnswer(opt, btn));
+        quizOptionsEl.appendChild(btn);
+      });
+
+      // Automatically play the word sound for immersion
+      setTimeout(() => speakArabic(correct.speakWord || correct.word, quizPlayAudioBtn), 250);
+    }
+
+    function handleQuizAnswer(chosen, btn) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      quizTotal += 1;
+
+      const isCorrect = chosen.id === currentQuizQuestion.id;
+      const allBtns = quizOptionsEl.querySelectorAll('button');
+
+      // Reveal prompt if audio-only
+      quizPromptMeaning.classList.remove('opacity-15', 'blur-sm', 'select-none');
+      quizPromptSub.classList.remove('opacity-15', 'blur-sm', 'select-none');
+
+      if (isCorrect) {
+        quizScore += 1;
+        quizStreak += 1;
+        btn.classList.remove('border-[#e3dccb]');
+        btn.classList.add('border-emerald-deep', 'bg-emerald-soft');
+        quizFeedbackEl.className = 'rounded-2xl p-4 text-center space-y-2.5 animate-pop bg-emerald-soft border border-emerald-deep/20 text-emerald-deep';
+        quizFeedbackText.textContent = `🎉 Muito bem! "${currentQuizQuestion.ar}" (${currentQuizQuestion.name}) — ${currentQuizQuestion.word}`;
+      } else {
+        quizStreak = 0;
+        btn.classList.remove('border-[#e3dccb]');
+        btn.classList.add('border-red-500', 'bg-red-50');
+        // Highlight correct option
+        allBtns.forEach(b => {
+          if (b.textContent.trim() === currentQuizQuestion.ar) {
+            b.classList.remove('border-[#e3dccb]');
+            b.classList.add('border-emerald-deep', 'bg-emerald-soft');
+          }
+        });
+        quizFeedbackEl.className = 'rounded-2xl p-4 text-center space-y-2.5 animate-pop bg-red-50 border border-red-200 text-red-900';
+        quizFeedbackText.textContent = `Quase! A resposta certa é "${currentQuizQuestion.ar}" (${currentQuizQuestion.name}) — ${currentQuizQuestion.word}`;
+      }
+
+      quizFeedbackTip.textContent = `💡 ${currentQuizQuestion.tip}`;
+      quizFeedbackEl.classList.remove('hidden');
+
+      quizScoreEl.textContent = quizScore;
+      quizTotalEl.textContent = quizTotal;
+      renderQuizStars();
+    }
+
+    quizPlayAudioBtn.addEventListener('click', () => {
+      if (currentQuizQuestion) {
+        speakArabic(currentQuizQuestion.speakWord || currentQuizQuestion.word, quizPlayAudioBtn);
+      }
+    });
+
+    nextQuestionBtn.addEventListener('click', generateQuizQuestion);
+
+    quizTypeToggle.addEventListener('click', () => {
+      quizOnlyAudio = !quizOnlyAudio;
+      quizTypeToggle.textContent = quizOnlyAudio ? 'Modo: Só Áudio 🎧' : 'Modo: Áudio + Significado';
+      if (quizOnlyAudio && !quizAnswered) {
+        quizPromptMeaning.classList.add('opacity-15', 'blur-sm', 'select-none');
+        quizPromptSub.classList.add('opacity-15', 'blur-sm', 'select-none');
+      } else {
+        quizPromptMeaning.classList.remove('opacity-15', 'blur-sm', 'select-none');
+        quizPromptSub.classList.remove('opacity-15', 'blur-sm', 'select-none');
+      }
+    });
+
+    toggleQuizBtn.addEventListener('click', () => {
+      isQuizMode = !isQuizMode;
+      if (isQuizMode) {
+        exploreView.classList.add('hidden');
+        audioBar.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        quizBtnIcon.textContent = '📚';
+        quizBtnText.textContent = 'Voltar';
+        toggleQuizBtn.classList.add('bg-emerald-deep', 'text-white');
+        toggleQuizBtn.classList.remove('bg-white', 'text-emerald-deep');
+        renderQuizStars();
+        if (!currentQuizQuestion) generateQuizQuestion();
+      } else {
+        quizView.classList.add('hidden');
+        exploreView.classList.remove('hidden');
+        audioBar.classList.remove('hidden');
+        quizBtnIcon.textContent = '🎮';
+        quizBtnText.textContent = 'Modo Quiz';
+        toggleQuizBtn.classList.remove('bg-emerald-deep', 'text-white');
+        toggleQuizBtn.classList.add('bg-white', 'text-emerald-deep');
+      }
+    });
+
+    // ==============================
+    // INIT
+    // ==============================
+    updateAudioBar(selectedItem, selectedPart);
+    renderCards();
+  </script>
+</body>
+</html>
